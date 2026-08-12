@@ -22,7 +22,100 @@
                 }
                 );
         });
-    </script>
+    </script><!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Palace Menü</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1e8;color:#241d18;font-family:Arial,sans-serif}
+header{background:#211a16;color:#fff;text-align:center;padding:28px 16px}
+header h1{font-family:Georgia,serif;margin:0;font-size:32px}header p{margin:7px 0 0;opacity:.8}
+main{max-width:720px;margin:auto;padding:15px}
+.category{margin:24px 0}.category h2{font-family:Georgia,serif;border-bottom:2px solid #241d18;padding:0 0 8px;margin:0 0 5px}
+.item{display:flex;justify-content:space-between;gap:15px;padding:12px 3px;border-bottom:1px solid #ddd}
+.price{font-weight:700;white-space:nowrap}.admin{background:#fff;padding:18px;border-radius:12px;margin:30px 0}
+input,button{padding:10px;border-radius:7px;border:1px solid #bbb;margin:4px}
+button{cursor:pointer}.hidden{display:none}.note{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+<header><h1>GOLDEN PALACE</h1><p>MENÜ</p></header>
+<main>
+<div id="menu"></div>
+
+<div class="admin">
+<button onclick="login()">Yönetici</button>
+<div id="panel" class="hidden">
+<h2>Menü Yönetimi</h2>
+<p class="note">Buradaki değişiklikler bu tarayıcıda kaydedilir. GitHub'a otomatik olarak yazılmaz.</p>
+<input id="cat" placeholder="Kategori">
+<input id="name" placeholder="Ürün adı">
+<input id="price" placeholder="Fiyat">
+<button onclick="add()">Ekle</button>
+<div id="edit"></div>
+</div>
+</div>
+</main>
+<script>
+const KEY="golden_palace_menu";
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||[
+["Nargile","Çilek Elma",300],["Nargile","Love",300],["Nargile","Pişmiş Şeftali",300],
+["Nargile","Dejavu",300],["Nargile","Diamond",300],["Nargile","Ladi",300],
+["Sıcak İçecekler","Çay",30],["Sıcak İçecekler","Fincan Çay",55],
+["Sıcak İçecekler","Sıcak Çikolata ve Çeşitleri",110],["Sıcak İçecekler","Oralet Çeşitleri",50],
+["Sıcak İçecekler","Salep ve Salep Çeşitleri",130],
+["Soğuk İçecekler","Mojito",250],["Soğuk İçecekler","Churchill",90],
+["Soğuk İçecekler","Limonata",150],["Soğuk İçecekler","Ice Latte",160],
+["Soğuk İçecekler","Ice Caramel Latte",180],["Soğuk İçecekler","Ice Americano",160],
+["Soğuk İçecekler","Ice Mocha",180],["Soğuk İçecekler","Ice White Mocha",180],
+["Soğuk İçecekler","Affogato",190],["Soğuk İçecekler","Milkoley",100],
+["Soğuk İçecekler","Sıkma Portakal Suyu",150],["Soğuk İçecekler","Redbull Atom",230],
+["Soğuk İçecekler","Atom",220],
+["Sıcak Kahveler","Türk Kahvesi",100],["Sıcak Kahveler","Menengiç Kahvesi",110],
+["Sıcak Kahveler","Dibek Kahvesi",110],["Sıcak Kahveler","Filtre Kahve",140],
+["Sıcak Kahveler","Nescafe",110],["Sıcak Kahveler","Latte",150],["Sıcak Kahveler","Mocha",160],
+["Sıcak Kahveler","Vanilya Latte",150],["Sıcak Kahveler","Americano",130],
+["Sıcak Kahveler","Cappuccino",160],["Sıcak Kahveler","Espresso",100],
+["Sıcak Kahveler","Cortado",150],["Sıcak Kahveler","Caramel Latte",170],
+["Kutu İçecekler","Kola",100],["Kutu İçecekler","Sprite",100],
+["Kutu İçecekler","Meyveli Soda",50],["Kutu İçecekler","Sade Soda",40],
+["Kutu İçecekler","Redbull Çeşitleri",140],["Kutu İçecekler","Meyve Suları",90],
+["Kutu İçecekler","Ice Tea Çeşitleri",90],["Kutu İçecekler","Fanta",100],["Kutu İçecekler","Su",20]
+];
+
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function render(){
+ let g={}; data.forEach((x,i)=>(g[x[0]]??=[]).push([x,i]));
+ document.getElementById("menu").innerHTML=Object.entries(g).map(([c,a])=>
+ `<section class="category"><h2>${c}</h2>${a.map(([x])=>
+ `<div class="item"><span>${x[1]}</span><span class="price">${x[2]}₺</span></div>`).join("")}</section>`).join("");
+ document.getElementById("edit").innerHTML=data.map((x,i)=>
+ `<div class="item"><span>${x[0]} — ${x[1]} (${x[2]}₺)</span><span>
+ <button onclick="edit(${i})">Düzenle</button><button onclick="del(${i})">Sil</button>
+ </span></div>`).join("");
+}
+function add(){
+ let c=cat.value.trim(),n=name.value.trim(),p=price.value.trim();
+ if(!c||!n||!p)return alert("Üç alanı da doldur.");
+ data.push([c,n,p]);cat.value=name.value=price.value="";save();
+}
+function edit(i){
+ let n=prompt("Ürün adı:",data[i][1]); if(n===null)return;
+ let p=prompt("Fiyat:",data[i][2]); if(p===null)return;
+ data[i][1]=n.trim();data[i][2]=p.trim();save();
+}
+function del(i){if(confirm("Ürün silinsin mi?")){data.splice(i,1);save()}}
+function login(){
+ let p=prompt("Yönetici şifresi:");
+ if(p==="2468")document.getElementById("panel").classList.remove("hidden");
+ else if(p!==null)alert("Şifre yanlış.");
+}
+render();
+</script>
+</body>
+</html>
 </head>
 <body>
     <div class="row" style="margin:10px">
