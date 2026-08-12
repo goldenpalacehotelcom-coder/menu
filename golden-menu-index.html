@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Palace Menü</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f7f3ee;color:#2d2118}
+header{background:#3b2418;color:white;text-align:center;padding:28px 15px}
+main{max-width:900px;margin:25px auto;padding:0 16px}
+.status,.item{background:white;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #0001}
+.category{font-size:22px;font-weight:bold;margin:25px 0 12px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.item h3{margin:0 0 8px}.price{font-weight:bold;font-size:18px}
+</style>
+</head>
+<body>
+<header><h1>GOLDEN PALACE</h1><p>Menü</p></header>
+<main>
+<div id="status" class="status">Menü yükleniyor...</div>
+<div id="menu"></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDaTrEx9vLYBG9_io0f093W3f3CdJvDvRs",
+authDomain:"menu-96e58.firebaseapp.com",
+projectId:"menu-96e58",
+storageBucket:"menu-96e58.firebasestorage.app",
+messagingSenderId:"741533836774",
+appId:"1:741533836774:web:379c812ed43c001e832227",
+measurementId:"G-XPNRHYJDH"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const menuEl=document.getElementById("menu");
+const statusEl=document.getElementById("status");
+
+function esc(v){
+return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+
+async function loadMenu(){
+try{
+const snap=await getDocs(collection(db,"menu"));
+const items=snap.docs.map(d=>d.data());
+
+if(!items.length){
+menuEl.innerHTML='<div class="item">Henüz menü ürünü eklenmemiş.</div>';
+statusEl.textContent="Firebase bağlantısı başarılı.";
+return;
+}
+
+const groups={};
+items.forEach(x=>{
+const cat=x.category||"Diğer";
+if(!groups[cat]) groups[cat]=[];
+groups[cat].push(x);
+});
+
+menuEl.innerHTML=Object.entries(groups).map(([cat,products])=>`
+<section>
+<div class="category">${esc(cat)}</div>
+<div class="menu">
+${products.map(p=>`<div class="item">
+<h3>${esc(p.name||"Ürün")}</h3>
+${p.description?`<p>${esc(p.description)}</p>`:""}
+<div class="price">${esc(p.price??"")} TL</div>
+</div>`).join("")}
+</div>
+</section>`).join("");
+
+statusEl.textContent="Menü Firebase'den yükleniyor.";
+}catch(e){
+console.error(e);
+statusEl.textContent="Firebase bağlantı hatası. Firestore Rules ayarlarını kontrol et.";
+menuEl.innerHTML='<div class="item">Menü yüklenemedi.</div>';
+}
+}
+loadMenu();
+</script>
+</body>
+</html>
